@@ -91,8 +91,6 @@ def format_news_message(news_list, is_daily=False):
         message += f"<a href='{news['link']}'>مشاهده خبر</a>\n\n"
 
     message += "──────────────\n"
-    message += "🤖 ربات اخبار اقتصادی و کریپتو"
-n"
-    message += "برای دریافت اخبار شخصی: /subscribe"
-
+    message += "🤖 ربات اخبار اقتصادی و کریپتو\n"
+message += "برای دریافت اخبار شخصی: /subscribe"
     return message
