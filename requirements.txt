@@ -3,4 +3,4 @@ APScheduler==3.10.4
 requests==2.32.3
 python-dotenv==1.0.1
 pytz==2024.1
-deep-translator==1..4
+deep-translator==1.11.4
