@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>اخبار اقتصادی و کریپتو</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: var(--tg-theme-bg-color, #0f172a);
+            --text: var(--tg-theme-text-color, #f1f5f9);
+            --hint: var(--tg-theme-hint-color, #94a3b8);
+            --button: var(--tg-theme-button-color, #3b82f6);
+            --secondary: var(--tg-theme-secondary-bg-color, #1e293b);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            line-height: 1.6;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--secondary);
+        }
+        .header h1 { font-size: 1.4rem; margin-bottom: 4px; }
+        .header p { color: var(--hint); font-size: 0.9rem; }
+        .news-card {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: transform 0.2s;
+        }
+        .news-card:active { transform: scale(0.98); }
+        .news-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--hint);
+            margin-bottom: 10px;
+        }
+        .news-link {
+            display: inline-block;
+            background: var(--button);
+            color: white;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--hint);
+        }
+        .error {
+            text-align: center;
+            color: #f87171;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📰 اخبار اقتصادی و کریپتو</h1>
+        <p id="date"></p>
+    </div>
+
+    <div id="content">
+        <div class="loading">در حال بارگذاری اخبار...</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // تاریخ امروز
+        const today = new Date().toLocaleDateString('fa-IR');
+        document.getElementById('date').textContent = today;
+
+        async function loadNews() {
+            try {
+                const res = await fetch('https://cryptocurrency.cv/api/news?limit=15&category=macro,bitcoin,defi,etf,institutional');
+                const data = await res.json();
+                const articles = data.articles || [];
+
+                if (articles.length === 0) {
+                    document.getElementById('content').innerHTML = '<div class="error">خبری یافت نشد</div>';
+                    return;
+                }
+
+                let html = '';
+                articles.forEach((item, index) => {
+                    const date = item.pubDate ? item.pubDate.slice(0, 16).replace('T', ' ') : '';
+                    html += `
+                        <div class="news-card">
+                            <div class="news-title">${index + 1}. ${item.title}</div>
+                            <div class="news-meta">
+                                <span>${item.source || 'نامشخص'}</span>
+                                <span>${date}</span>
+                            </div>
+                            <a class="news-link" href="${item.link}" target="_blank">مشاهده خبر</a>
+                        </div>
+                    `;
+                });
+                document.getElementById('content').innerHTML = html;
+            } catch (err) {
+                document.getElementById('content').innerHTML = '<div class="error">خطا در دریافت اخبار</div>';
+            }
+        }
+
+        loadNews();
+    </script>
+</body>
+</html>
